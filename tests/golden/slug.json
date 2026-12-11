@@ -1,0 +1,34 @@
+{
+  "provider": {
+    "digitalocean": {}
+  },
+  "resource": {
+    "digitalocean_droplet": {
+      "edge": {
+        "backups": true,
+        "image": "ubuntu-24-04-x64",
+        "ipv6": false,
+        "lifecycle": {
+          "ignore_changes": [
+            "image",
+            "ssh_keys",
+            "user_data"
+          ]
+        },
+        "monitoring": false,
+        "name": "edge",
+        "region": "nyc3",
+        "size": "s-2vcpu-2gb",
+        "vpc_uuid": "00000000-0000-4000-8000-000000000001"
+      }
+    }
+  },
+  "terraform": {
+    "required_providers": {
+      "digitalocean": {
+        "source": "digitalocean/digitalocean",
+        "version": "2.108.0"
+      }
+    }
+  }
+}

@@ -1,0 +1,151 @@
+{
+  "import": [
+    {
+      "id": "30000001",
+      "to": "digitalocean_ssh_key.admin"
+    },
+    {
+      "id": "40000001",
+      "to": "digitalocean_custom_image.nixos"
+    },
+    {
+      "id": "50000001",
+      "to": "digitalocean_droplet.web"
+    },
+    {
+      "id": "192.0.2.11",
+      "to": "digitalocean_reserved_ip.api"
+    },
+    {
+      "id": "192.0.2.10",
+      "to": "digitalocean_reserved_ip.web"
+    },
+    {
+      "id": "192.0.2.10,50000001",
+      "to": "digitalocean_reserved_ip_assignment.web"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000002",
+      "to": "digitalocean_firewall.web"
+    },
+    {
+      "id": "fra1,images",
+      "to": "digitalocean_spaces_bucket.images"
+    }
+  ],
+  "provider": {
+    "digitalocean": {}
+  },
+  "resource": {
+    "digitalocean_custom_image": {
+      "nixos": {
+        "lifecycle": {
+          "create_before_destroy": true,
+          "ignore_changes": [
+            "url"
+          ]
+        },
+        "name": "nixos",
+        "regions": [
+          "fra1"
+        ],
+        "url": "https://${digitalocean_spaces_bucket.images.bucket_domain_name}/outcrop/nixos-qqlbb8qzrhp7g51wgzndm8f0x2dslckx.qcow2.gz"
+      }
+    },
+    "digitalocean_droplet": {
+      "api": {
+        "backups": false,
+        "image": "ubuntu-24-04-x64",
+        "ipv6": true,
+        "lifecycle": {
+          "ignore_changes": [
+            "image",
+            "ssh_keys",
+            "user_data"
+          ],
+          "prevent_destroy": true
+        },
+        "monitoring": true,
+        "name": "api",
+        "region": "fra1",
+        "size": "s-1vcpu-1gb"
+      },
+      "web": {
+        "backups": false,
+        "image": "${digitalocean_custom_image.nixos.id}",
+        "ipv6": true,
+        "lifecycle": {
+          "ignore_changes": [
+            "image",
+            "ssh_keys",
+            "user_data"
+          ],
+          "prevent_destroy": true
+        },
+        "monitoring": true,
+        "name": "web",
+        "region": "fra1",
+        "size": "s-1vcpu-1gb",
+        "ssh_keys": [
+          "${digitalocean_ssh_key.admin.id}"
+        ]
+      }
+    },
+    "digitalocean_firewall": {
+      "web": {
+        "droplet_ids": [
+          "${digitalocean_droplet.web.id}"
+        ],
+        "inbound_rule": [
+          {
+            "port_range": "22",
+            "protocol": "tcp",
+            "source_droplet_ids": [
+              "${digitalocean_droplet.api.id}"
+            ]
+          }
+        ],
+        "name": "web"
+      }
+    },
+    "digitalocean_reserved_ip": {
+      "api": {
+        "region": "fra1"
+      },
+      "web": {
+        "region": "fra1"
+      }
+    },
+    "digitalocean_reserved_ip_assignment": {
+      "api": {
+        "droplet_id": "${digitalocean_droplet.api.id}",
+        "ip_address": "${digitalocean_reserved_ip.api.ip_address}"
+      },
+      "web": {
+        "droplet_id": "${digitalocean_droplet.web.id}",
+        "ip_address": "${digitalocean_reserved_ip.web.ip_address}"
+      }
+    },
+    "digitalocean_spaces_bucket": {
+      "images": {
+        "acl": "private",
+        "name": "images",
+        "region": "fra1"
+      }
+    },
+    "digitalocean_ssh_key": {
+      "admin": {
+        "name": "admin",
+        "public_key": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFixtureKeyFixtureKeyFixtureKeyFixtureKey admin@example.com"
+      }
+    }
+  },
+  "terraform": {
+    "required_providers": {
+      "digitalocean": {
+        "source": "digitalocean/digitalocean",
+        "version": "2.108.0"
+      }
+    }
+  }
+}

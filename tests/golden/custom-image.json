@@ -1,0 +1,133 @@
+{
+  "provider": {
+    "digitalocean": {}
+  },
+  "resource": {
+    "digitalocean_custom_image": {
+      "nixos": {
+        "description": "NixOS bootstrap image",
+        "lifecycle": {
+          "create_before_destroy": true
+        },
+        "name": "nixos",
+        "regions": [
+          "fra1"
+        ],
+        "tags": [
+          "bootstrap"
+        ],
+        "url": "https://${digitalocean_spaces_bucket.images.bucket_domain_name}/outcrop/nixos-qqlbb8qzrhp7g51wgzndm8f0x2dslckx.qcow2.gz"
+      }
+    },
+    "digitalocean_droplet": {
+      "web": {
+        "backups": false,
+        "image": "${digitalocean_custom_image.nixos.id}",
+        "ipv6": true,
+        "lifecycle": {
+          "ignore_changes": [
+            "image",
+            "ssh_keys",
+            "user_data"
+          ],
+          "prevent_destroy": true
+        },
+        "monitoring": true,
+        "name": "web",
+        "region": "fra1",
+        "size": "s-1vcpu-1gb",
+        "ssh_keys": [
+          "${digitalocean_ssh_key.admin.id}"
+        ],
+        "tags": [
+          "web"
+        ],
+        "user_data": "#cloud-config\n{ }\n"
+      }
+    },
+    "digitalocean_firewall": {
+      "web": {
+        "droplet_ids": [
+          "${digitalocean_droplet.web.id}"
+        ],
+        "inbound_rule": [
+          {
+            "port_range": "22",
+            "protocol": "tcp",
+            "source_addresses": [
+              "192.0.2.0/24"
+            ]
+          },
+          {
+            "port_range": "443",
+            "protocol": "tcp",
+            "source_addresses": [
+              "0.0.0.0/0",
+              "::/0"
+            ]
+          },
+          {
+            "protocol": "icmp",
+            "source_tags": [
+              "monitor"
+            ]
+          }
+        ],
+        "name": "web",
+        "outbound_rule": [
+          {
+            "destination_addresses": [
+              "198.51.100.53"
+            ],
+            "port_range": "53",
+            "protocol": "udp"
+          }
+        ]
+      }
+    },
+    "digitalocean_reserved_ip": {
+      "web": {
+        "region": "fra1"
+      }
+    },
+    "digitalocean_reserved_ip_assignment": {
+      "web": {
+        "droplet_id": "${digitalocean_droplet.web.id}",
+        "ip_address": "${digitalocean_reserved_ip.web.ip_address}"
+      }
+    },
+    "digitalocean_spaces_bucket": {
+      "images": {
+        "acl": "private",
+        "name": "images",
+        "region": "fra1"
+      }
+    },
+    "digitalocean_spaces_bucket_object": {
+      "nixos": {
+        "acl": "public-read",
+        "bucket": "${digitalocean_spaces_bucket.images.name}",
+        "key": "outcrop/nixos-qqlbb8qzrhp7g51wgzndm8f0x2dslckx.qcow2.gz",
+        "lifecycle": {
+          "create_before_destroy": true
+        },
+        "region": "fra1",
+        "source": "/nix/store/qqlbb8qzrhp7g51wgzndm8f0x2dslckx-image.qcow2.gz"
+      }
+    },
+    "digitalocean_ssh_key": {
+      "admin": {
+        "name": "admin",
+        "public_key": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFixtureKeyFixtureKeyFixtureKeyFixtureKey admin@example.com"
+      }
+    }
+  },
+  "terraform": {
+    "required_providers": {
+      "digitalocean": {
+        "source": "digitalocean/digitalocean",
+        "version": "2.108.0"
+      }
+    }
+  }
+}

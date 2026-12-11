@@ -1,0 +1,45 @@
+{
+  "import": [
+    {
+      "id": "example.com",
+      "to": "digitalocean_domain.example"
+    }
+  ],
+  "provider": {
+    "digitalocean": {}
+  },
+  "resource": {
+    "digitalocean_domain": {
+      "example": {
+        "name": "example.com"
+      }
+    },
+    "digitalocean_droplet": {
+      "web": {
+        "backups": false,
+        "image": "ubuntu-24-04-x64",
+        "ipv6": true,
+        "lifecycle": {
+          "ignore_changes": [
+            "image",
+            "ssh_keys",
+            "user_data"
+          ],
+          "prevent_destroy": true
+        },
+        "monitoring": true,
+        "name": "web",
+        "region": "fra1",
+        "size": "s-1vcpu-1gb"
+      }
+    }
+  },
+  "terraform": {
+    "required_providers": {
+      "digitalocean": {
+        "source": "digitalocean/digitalocean",
+        "version": "2.108.0"
+      }
+    }
+  }
+}

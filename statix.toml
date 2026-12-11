@@ -1,0 +1,2 @@
+# Fixtures are written the way a user writes data, with dotted keys.
+ignore = [ "tests/fixtures" ]
