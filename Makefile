@@ -21,9 +21,16 @@ endif
 
 NIX_FILES = git ls-files -z '*.nix'
 
+# `make <verb> <noun>`, for example `make check format`: the noun is a word of its own, so target
+# names have no - or _. The noun alone does nothing.
+NOUNS = format
+NOUN := $(firstword $(filter $(NOUNS),$(MAKECMDGOALS)))
+.PHONY: $(NOUNS)
+$(NOUNS): ; @:
+
 .PHONY: help
 help: ## Show the targets
-	@awk 'BEGIN {FS = ":.*##"} /^##@/ {printf "\n%s\n", substr($$0, 5)} /^[a-z-]+:.*##/ {printf "  %-12s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
+	@awk 'BEGIN {FS = ":.*##"} /^##@/ {printf "\n%s\n", substr($$0, 5)} /^[a-z0-9\/]+:.*##/ {sub("/", " ", $$1); printf "  %-16s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
 
 ##@ Build
 .PHONY: build clean
@@ -34,11 +41,11 @@ clean: ## Remove result links
 	rm -f result result-*
 
 ##@ Quality
-.PHONY: fmt fmt-check lint
+.PHONY: fmt lint
 fmt: ## Format Nix files
 	$(NIX_FILES) | xargs -0r $(DEV) nixfmt
 
-fmt-check: ## Check Nix format
+check/format: ## Check Nix format
 	$(NIX_FILES) | xargs -0r $(DEV) nixfmt --check
 
 lint: ## statix, deadnix
@@ -52,7 +59,12 @@ test: ## Fixture tests, golden files, tofu validate
 
 ##@ Aggregate
 .PHONY: quick check
-quick: fmt-check ## No-build checks, seconds
+quick: check/format ## No-build checks, seconds
 
+# `make check` is the merge gate; `make check format` runs one part of it.
+ifeq ($(NOUN),)
 check: quick ## The merge gate
 	$(MAKE) -j3 --output-sync=target lint test build
+else
+check: check/$(NOUN)
+endif
