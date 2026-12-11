@@ -1,0 +1,49 @@
+{
+  "nodes": {
+    "bedrock": {
+      "inputs": {
+        "nixpkgs": "nixpkgs"
+      },
+      "locked": {
+        "lastModified": 1797022281,
+        "narHash": "sha256-b6h7ypRhmVyb6mUrGb+eV2y+Sc406Nu3yU1XZDAXzdc=",
+        "owner": "0mega24",
+        "repo": "bedrock",
+        "rev": "99ec9baef256334042f6d66e085822094788fd9c",
+        "type": "github"
+      },
+      "original": {
+        "owner": "0mega24",
+        "repo": "bedrock",
+        "type": "github"
+      }
+    },
+    "nixpkgs": {
+      "locked": {
+        "lastModified": 1796288735,
+        "narHash": "sha256-T8KUB70oTLD9fjeCP0yS2gNVD4FiVTParnFUtZy42oI=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "dd3cfcafd3168dacca0c76edcb40f60247041ade",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "nixos-26.11",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
+    "root": {
+      "inputs": {
+        "bedrock": "bedrock",
+        "nixpkgs": [
+          "bedrock",
+          "nixpkgs"
+        ]
+      }
+    }
+  },
+  "root": "root",
+  "version": 7
+}
